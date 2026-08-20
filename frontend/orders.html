@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>My Orders · Smart E-Commerce</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">Smart<span>Cart</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="cart.html">Cart</a>
+    <a href="orders.html">My Orders</a>
+    <a href="database.html">Database</a>
+  </nav>
+  <div id="userBadge"></div>
+</div>
+
+<div class="container">
+  <h1>My Orders</h1>
+  <p style="color:var(--text-muted);">Your order and payment history.</p>
+  <div id="ordersArea"></div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+  const statusColors = {
+    pending: "var(--text-muted)",
+    paid: "var(--green, #5fae7c)",
+    shipped: "#6fb8d6",
+    delivered: "var(--green, #5fae7c)",
+    cancelled: "var(--rose, #d1495b)",
+    failed: "var(--rose, #d1495b)",
+  };
+
+  async function loadOrders() {
+    const area = document.getElementById("ordersArea");
+    if (!Auth.isLoggedIn()) {
+      area.innerHTML = `<div class="empty-state">You need to <a href="login.html">log in</a> to view your orders.</div>`;
+      return;
+    }
+
+    try {
+      const orders = await OrdersAPI.mine();
+      if (!orders.length) {
+        area.innerHTML = `<div class="empty-state">No orders yet. <a href="products.html">Start shopping</a>.</div>`;
+        return;
+      }
+
+      area.innerHTML = orders.map(order => `
+        <div class="card" style="margin-top:20px; max-width:680px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <h3 style="margin:0;">Order #${order.id.slice(0, 8)}</h3>
+            <span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">
+              ${new Date(order.created_at).toLocaleString()}
+            </span>
+          </div>
+          <div style="display:flex; gap:16px; margin:10px 0 14px;">
+            <span class="badge" style="color:${statusColors[order.order_status] || 'inherit'};">Order: ${order.order_status}</span>
+            <span class="badge" style="color:${statusColors[order.payment_status] || 'inherit'};">Payment: ${order.payment_status}</span>
+          </div>
+          ${order.items.map(i => `
+            <div style="display:flex; justify-content:space-between; padding:4px 0; font-size:14px; color:var(--text-muted);">
+              <span>${i.product_name} × ${i.quantity}</span>
+              <span>$${i.item_total.toFixed(2)}</span>
+            </div>`).join("")}
+          <div style="border-top:1px solid var(--border); margin-top:10px; padding-top:10px; display:flex; justify-content:space-between;">
+            <strong>Total</strong><strong style="color:var(--primary, var(--gold));">$${order.total_amount.toFixed(2)}</strong>
+          </div>
+        </div>
+      `).join("");
+    } catch (err) {
+      area.innerHTML = `<div class="empty-state">Couldn't load orders: ${err.message}</div>`;
+    }
+  }
+
+  loadOrders();
+</script>
+</body>
+</html>

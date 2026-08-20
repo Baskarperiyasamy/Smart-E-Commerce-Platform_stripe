@@ -1,0 +1,294 @@
+{
+  "info": {
+    "name": "Smart E-Commerce - Full API",
+    "description": "Day 1: Auth, RBAC. Day 2: Product catalog filters, full cart system with automatic totals. Day 3: Checkout, Stripe payments, order tracking.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://127.0.0.1:8000" },
+    { "key": "access_token", "value": "" },
+    { "key": "refresh_token", "value": "" },
+    { "key": "product_id", "value": "" },
+    { "key": "cart_item_id", "value": "" },
+    { "key": "order_id", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "Auth",
+      "item": [
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/register", "host": ["{{base_url}}"], "path": ["auth", "register"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Jane Doe\",\n  \"email\": \"jane@example.com\",\n  \"password\": \"secret123\"\n}" }
+          }
+        },
+        {
+          "name": "Login",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const data = pm.response.json();",
+            "if (data.access_token) { pm.collectionVariables.set('access_token', data.access_token); }",
+            "if (data.refresh_token) { pm.collectionVariables.set('refresh_token', data.refresh_token); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/login", "host": ["{{base_url}}"], "path": ["auth", "login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"email\": \"jane@example.com\",\n  \"password\": \"secret123\"\n}" }
+          }
+        },
+        {
+          "name": "Refresh Token",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const data = pm.response.json();",
+            "if (data.access_token) { pm.collectionVariables.set('access_token', data.access_token); }",
+            "if (data.refresh_token) { pm.collectionVariables.set('refresh_token', data.refresh_token); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/refresh", "host": ["{{base_url}}"], "path": ["auth", "refresh"] },
+            "body": { "mode": "raw", "raw": "{\n  \"refresh_token\": \"{{refresh_token}}\"\n}" }
+          }
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/auth/me", "host": ["{{base_url}}"], "path": ["auth", "me"] }
+          }
+        },
+        {
+          "name": "Social Login (Auth0)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "url": { "raw": "{{base_url}}/auth/social-login", "host": ["{{base_url}}"], "path": ["auth", "social-login"] },
+            "body": { "mode": "raw", "raw": "{\n  \"auth0_access_token\": \"PASTE_AUTH0_ACCESS_TOKEN_HERE\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Products",
+      "item": [
+        {
+          "name": "List Products (no filters)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/products/", "host": ["{{base_url}}"], "path": ["products", ""] }
+          }
+        },
+        {
+          "name": "List Products - filter by category",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/products/?category=electronics",
+              "host": ["{{base_url}}"], "path": ["products", ""],
+              "query": [{ "key": "category", "value": "electronics" }]
+            }
+          }
+        },
+        {
+          "name": "List Products - price range",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/products/?min_price=10&max_price=50",
+              "host": ["{{base_url}}"], "path": ["products", ""],
+              "query": [{ "key": "min_price", "value": "10" }, { "key": "max_price", "value": "50" }]
+            }
+          }
+        },
+        {
+          "name": "List Products - in stock only, sorted by popularity",
+          "request": {
+            "method": "GET",
+            "url": {
+              "raw": "{{base_url}}/products/?in_stock=true&sort_by=popularity&order=desc",
+              "host": ["{{base_url}}"], "path": ["products", ""],
+              "query": [
+                { "key": "in_stock", "value": "true" },
+                { "key": "sort_by", "value": "popularity" },
+                { "key": "order", "value": "desc" }
+              ]
+            }
+          }
+        },
+        {
+          "name": "List Products by Category (path)",
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/products/category/electronics", "host": ["{{base_url}}"], "path": ["products", "category", "electronics"] }
+          }
+        },
+        {
+          "name": "Get Single Product",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const data = pm.response.json();",
+            "if (data.id) { pm.collectionVariables.set('product_id', data.id); }"
+          ] } }],
+          "request": {
+            "method": "GET",
+            "url": { "raw": "{{base_url}}/products/{{product_id}}", "host": ["{{base_url}}"], "path": ["products", "{{product_id}}"] }
+          }
+        },
+        {
+          "name": "Create Product (admin only)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const data = pm.response.json();",
+            "if (data.id) { pm.collectionVariables.set('product_id', data.id); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/products/", "host": ["{{base_url}}"], "path": ["products", ""] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Wireless Mouse\",\n  \"description\": \"Ergonomic 2.4GHz wireless mouse\",\n  \"price\": 19.99,\n  \"stock\": 100,\n  \"category\": \"electronics\",\n  \"popularity\": 0,\n  \"images\": \"\"\n}" }
+          }
+        },
+        {
+          "name": "Update Product (admin only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/products/{{product_id}}", "host": ["{{base_url}}"], "path": ["products", "{{product_id}}"] },
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Wireless Mouse (Updated)\",\n  \"description\": \"Ergonomic 2.4GHz wireless mouse\",\n  \"price\": 17.99,\n  \"stock\": 90,\n  \"category\": \"electronics\",\n  \"popularity\": 0,\n  \"images\": \"\"\n}" }
+          }
+        },
+        {
+          "name": "Delete Product (admin only)",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/products/{{product_id}}", "host": ["{{base_url}}"], "path": ["products", "{{product_id}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Cart",
+      "item": [
+        {
+          "name": "View Cart (GET /cart)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/cart/", "host": ["{{base_url}}"], "path": ["cart", ""] }
+          }
+        },
+        {
+          "name": "Add To Cart (POST /cart/add)",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const data = pm.response.json();",
+            "if (data.items && data.items.length) { pm.collectionVariables.set('cart_item_id', data.items[data.items.length - 1].cart_item_id); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cart/add", "host": ["{{base_url}}"], "path": ["cart", "add"] },
+            "body": { "mode": "raw", "raw": "{\n  \"product_id\": \"{{product_id}}\",\n  \"quantity\": 1\n}" }
+          }
+        },
+        {
+          "name": "Update Cart Item (PUT /cart/update)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cart/update", "host": ["{{base_url}}"], "path": ["cart", "update"] },
+            "body": { "mode": "raw", "raw": "{\n  \"cart_item_id\": \"{{cart_item_id}}\",\n  \"quantity\": 3\n}" }
+          }
+        },
+        {
+          "name": "Remove From Cart (DELETE /cart/remove)",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/cart/remove", "host": ["{{base_url}}"], "path": ["cart", "remove"] },
+            "body": { "mode": "raw", "raw": "{\n  \"cart_item_id\": \"{{cart_item_id}}\"\n}" }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Checkout",
+      "item": [
+        {
+          "name": "Checkout (POST /checkout) - creates Order + Stripe Session",
+          "event": [{ "listen": "test", "script": { "exec": [
+            "const data = pm.response.json();",
+            "if (data.order_id) { pm.collectionVariables.set('order_id', data.order_id); }"
+          ] } }],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/checkout/", "host": ["{{base_url}}"], "path": ["checkout", ""] },
+            "description": "Validates the logged-in user's cart, creates an Order (+ OrderItem snapshots) and a Payment row, then initializes a Stripe Checkout Session. Response includes checkout_url — open that URL in a browser to pay with Stripe's test card 4242 4242 4242 4242 (any future expiry / any CVC)."
+          }
+        }
+      ]
+    },
+    {
+      "name": "Orders",
+      "item": [
+        {
+          "name": "My Orders (GET /orders)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/orders/", "host": ["{{base_url}}"], "path": ["orders", ""] }
+          }
+        },
+        {
+          "name": "Get Order (GET /orders/{id})",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}"] }
+          }
+        },
+        {
+          "name": "All Orders (admin/staff only)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{access_token}}" }],
+            "url": { "raw": "{{base_url}}/orders/all", "host": ["{{base_url}}"], "path": ["orders", "all"] }
+          }
+        },
+        {
+          "name": "Update Order Status (admin/staff only)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{access_token}}" }
+            ],
+            "url": { "raw": "{{base_url}}/orders/{{order_id}}/status", "host": ["{{base_url}}"], "path": ["orders", "{{order_id}}", "status"] },
+            "body": { "mode": "raw", "raw": "{\n  \"order_status\": \"shipped\"\n}" }
+          }
+        }
+      ]
+    }
+  ]
+}

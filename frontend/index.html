@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Smart E-Commerce Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<div class="navbar">
+  <div class="brand">Smart<span>Cart</span></div>
+  <nav>
+    <a href="index.html">Home</a>
+    <a href="products.html">Products</a>
+    <a href="cart.html">Cart</a>
+    <a href="orders.html">My Orders</a>
+    <a href="database.html">Database</a>
+  </nav>
+  <div id="userBadge"></div>
+</div>
+
+<div class="hero">
+  <h1>Shop smarter with SmartCart</h1>
+  <p>A full-stack e-commerce platform — FastAPI backend, Django admin, secure JWT auth, and social login, all wired together.</p>
+  <div style="margin-top: 28px; display:flex; gap:14px; justify-content:center;">
+    <a href="products.html" style="text-decoration:none;"><button class="btn" style="width:auto; padding:12px 28px;">Browse Products</button></a>
+    <a href="login.html" style="text-decoration:none;"><button class="btn secondary" style="width:auto; padding:12px 28px;">Login / Sign Up</button></a>
+  </div>
+</div>
+
+<div class="container">
+  <div class="grid">
+    <div class="card">
+      <span class="badge">AUTH</span>
+      <h3 style="margin-top:12px;">Secure Login</h3>
+      <p style="color:var(--text-muted); font-size:14px; line-height:1.6;">Email/password login with bcrypt hashing and JWT access + refresh tokens.</p>
+    </div>
+    <div class="card">
+      <span class="badge">OAUTH</span>
+      <h3 style="margin-top:12px;">Social Login</h3>
+      <p style="color:var(--text-muted); font-size:14px; line-height:1.6;">Sign in with Google or Facebook via Auth0 — no separate password needed.</p>
+    </div>
+    <div class="card">
+      <span class="badge">RBAC</span>
+      <h3 style="margin-top:12px;">Role-Based Access</h3>
+      <p style="color:var(--text-muted); font-size:14px; line-height:1.6;">Admin, Staff, and Customer roles protect sensitive actions across the API.</p>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+</body>
+</html>
